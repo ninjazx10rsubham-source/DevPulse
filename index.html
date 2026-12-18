@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevPulse — Sprint & Kanban Board</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">DP</span>
+      <div>
+        <h1>DevPulse</h1>
+        <p class="subtitle">Sprint &amp; Kanban Workspace</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="sprint-progress" title="Sprint completion rate">
+        <div class="progress-meta">
+          <span>Sprint Progress</span>
+          <strong id="progressPercent">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <button class="btn btn-ghost" id="exportBtn" type="button" title="Export board JSON">Export</button>
+      <label class="btn btn-ghost file-label" title="Import board JSON">
+        Import
+        <input type="file" id="importInput" accept="application/json" hidden />
+      </label>
+      <button class="btn btn-ghost" id="themeToggle" type="button" aria-label="Toggle theme">Light</button>
+      <button class="btn btn-primary" id="newTaskBtn" type="button">+ New Task</button>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="Board filters">
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="Search tasks by title or description..." autocomplete="off" />
+    </div>
+    <div class="filter-group">
+      <select id="priorityFilter" aria-label="Filter by priority">
+        <option value="all">All Priorities</option>
+        <option value="high">High Priority</option>
+        <option value="medium">Medium Priority</option>
+        <option value="low">Low Priority</option>
+      </select>
+      <select id="tagFilter" aria-label="Filter by tag">
+        <option value="all">All Tags</option>
+        <option value="Frontend">Frontend</option>
+        <option value="Backend">Backend</option>
+        <option value="Bug">Bug</option>
+        <option value="Design">Design</option>
+        <option value="Docs">Docs</option>
+      </select>
+      <button class="btn btn-ghost" id="resetSampleBtn" type="button">Reset Demo</button>
+    </div>
+  </section>
+
+  <main class="board" id="kanbanBoard">
+    <section class="column" data-status="backlog">
+      <header class="column-header">
+        <div class="column-title">
+          <span class="dot dot-backlog"></span>
+          <h2>Backlog</h2>
+          <span class="count-badge" data-count="backlog">0</span>
+        </div>
+        <button class="icon-btn add-col-btn" data-add-status="backlog" type="button" title="Add to Backlog">+</button>
+      </header>
+      <div class="task-list" id="list-backlog" data-status="backlog"></div>
+    </section>
+
+    <section class="column" data-status="in-progress">
+      <header class="column-header">
+        <div class="column-title">
+          <span class="dot dot-progress"></span>
+          <h2>In Progress</h2>
+          <span class="count-badge" data-count="in-progress">0</span>
+        </div>
+        <button class="icon-btn add-col-btn" data-add-status="in-progress" type="button" title="Add to In Progress">+</button>
+      </header>
+      <div class="task-list" id="list-in-progress" data-status="in-progress"></div>
+    </section>
+
+    <section class="column" data-status="review">
+      <header class="column-header">
+        <div class="column-title">
+          <span class="dot dot-review"></span>
+          <h2>In Review</h2>
+          <span class="count-badge" data-count="review">0</span>
+        </div>
+        <button class="icon-btn add-col-btn" data-add-status="review" type="button" title="Add to In Review">+</button>
+      </header>
+      <div class="task-list" id="list-review" data-status="review"></div>
+    </section>
+
+    <section class="column" data-status="done">
+      <header class="column-header">
+        <div class="column-title">
+          <span class="dot dot-done"></span>
+          <h2>Done</h2>
+          <span class="count-badge" data-count="done">0</span>
+        </div>
+        <button class="icon-btn add-col-btn" data-add-status="done" type="button" title="Add to Done">+</button>
+      </header>
+      <div class="task-list" id="list-done" data-status="done"></div>
+    </section>
+  </main>
+
+  <dialog class="modal" id="taskModal">
+    <form class="modal-form" id="taskForm" method="dialog">
+      <header class="modal-header">
+        <h3 id="modalTitle">Create Task</h3>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close modal">&times;</button>
+      </header>
+
+      <input type="hidden" id="taskId" />
+
+      <label class="field">
+        <span>Title *</span>
+        <input type="text" id="taskTitle" required maxlength="80" placeholder="e.g., Implement OAuth2 login flow" />
+      </label>
+
+      <label class="field">
+        <span>Description</span>
+        <textarea id="taskDesc" rows="3" maxlength="320" placeholder="Acceptance criteria or notes..."></textarea>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Column</span>
+          <select id="taskStatus">
+            <option value="backlog">Backlog</option>
+            <option value="in-progress">In Progress</option>
+            <option value="review">In Review</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Priority</span>
+          <select id="taskPriority">
+            <option value="high">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Tag</span>
+          <select id="taskTag">
+            <option value="Frontend">Frontend</option>
+            <option value="Backend">Backend</option>
+            <option value="Bug">Bug</option>
+            <option value="Design">Design</option>
+            <option value="Docs">Docs</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Due Date</span>
+          <input type="date" id="taskDue" />
+        </label>
+      </div>
+
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-danger" id="deleteTaskBtn" hidden>Delete</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-ghost" id="cancelModalBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Task</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script defer src="app.js"></script>
+</body>
+</html>
